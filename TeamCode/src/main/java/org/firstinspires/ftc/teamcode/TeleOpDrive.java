@@ -7,40 +7,42 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 /*
  * Controls:
- *   Left stick Y   - forward / backward
- *   Left stick X   - strafe left / right
- *   Right stick X  - rotate
+ *   Left stick change in y-axis   - forward / backward
+ *   Left stick change in x-axis   - strafe left / right
+ *   Right stick change in x-axis  - rotate
  *   Right bumper   - hold for slow mode (30% speed)
  */
+
 @TeleOp(name = "TeleOpDrive", group = "Drive")
 public class TeleOpDrive extends LinearOpMode {
-
-    private DcMotor leftFront, rightFront, leftBack, rightBack;
-
     private static final double SLOW_MODE_SCALE = 0.3;
 
     @Override
     public void runOpMode() {
-        // Hardware setup
+        DcMotor leftFront, rightFront, leftBack, rightBack;
+
         leftFront  = hardwareMap.get(DcMotor.class, "left_front_motor");
         rightFront = hardwareMap.get(DcMotor.class, "right_front_motor");
         leftBack   = hardwareMap.get(DcMotor.class, "left_back_motor");
         rightBack  = hardwareMap.get(DcMotor.class, "right_back_motor");
 
-        // Left side is usually reversed on mecanum drivetrains.
-        // If the robot drives wrong, flip these directions.
         leftFront.setDirection(DcMotorSimple.Direction.FORWARD);
-        leftBack.setDirection(DcMotorSimple.Direction.FORWARD);
         rightFront.setDirection(DcMotorSimple.Direction.REVERSE);
+        leftBack.setDirection(DcMotorSimple.Direction.FORWARD);
         rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        // Brake when the sticks are released so the robot stops quickly
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // No encoders needed for plain TeleOp driving
-        setRunMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightBack.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         telemetry.addData("Status", "Initialized");
+        telemetry.addLine("Waiting for Start...");
         telemetry.update();
 
         waitForStart();
@@ -69,33 +71,17 @@ public class TeleOpDrive extends LinearOpMode {
             // Slow mode
             double scale = gamepad1.right_bumper ? SLOW_MODE_SCALE : 1.0;
 
-            setPower(lf, lb, rf, rb, scale);
+            leftFront.setPower(lf * scale);
+            rightFront.setPower(rf * scale);
+            leftBack.setPower(lb * scale);
+            rightBack.setPower(rb * scale);
 
             telemetry.addData("Slow mode", gamepad1.right_bumper ? "ON" : "OFF");
-            telemetry.addData("LF / RF", "%.2f / %.2f", lf * scale, rf * scale);
-            telemetry.addData("LB / RB", "%.2f / %.2f", lb * scale, rb * scale);
+            telemetry.addData("LF", "%.2f", lf * scale);
+            telemetry.addData("RF", "%.2f", rf * scale);
+            telemetry.addData("LB", "%.2f", lb * scale);
+            telemetry.addData("RB", "%.2f", rb * scale);
             telemetry.update();
         }
-    }
-
-    private void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
-        leftFront.setZeroPowerBehavior(behavior);
-        rightFront.setZeroPowerBehavior(behavior);
-        leftBack.setZeroPowerBehavior(behavior);
-        rightBack.setZeroPowerBehavior(behavior);
-    }
-
-    private void setRunMode(DcMotor.RunMode mode) {
-        leftFront.setMode(mode);
-        rightFront.setMode(mode);
-        leftBack.setMode(mode);
-        rightBack.setMode(mode);
-    }
-
-    private void setPower(double lf, double lb, double rb, double rf, double scale) {
-        leftFront.setPower(lf * scale);
-        rightFront.setPower(rf * scale);
-        leftBack.setPower(lb * scale);
-        rightBack.setPower(rb * scale);
     }
 }

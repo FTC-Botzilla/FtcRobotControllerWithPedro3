@@ -11,6 +11,12 @@ public class Constants {
         return null;
     }
 
+    public static class PowerConstants {
+        public static final double INTAKE_POWER = 0.7;
+        public static final double CONTROL_POWER = 0.7;
+        public static final double OUTTAKE_POWER = 0.7;
+    }
+
     public static MecanumConfig driveConfig = new MecanumConfig(
             c -> {
                 c.frontLeftName.set("left_front_motor");

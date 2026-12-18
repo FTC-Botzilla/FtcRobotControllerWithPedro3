@@ -19,77 +19,84 @@ public class TeleXOdoDrive extends OpMode{
     double [] turretTarget = Constants.TurretTargets.center;
     double thetaT = 0.0;
 
-    DcMotor intake, control, outtake, turret;
+    DcMotor intake, transfer, flywheel, turret;
     boolean teamIsRed = false;
     boolean intakeOn = false;
-    boolean controlOn = false;
-    boolean outtakeOn = false;
+    boolean transferOn = false;
+    boolean flywheelOn = false;
     boolean lastR1 = false;
     boolean lastL1 = false;
     boolean lastM1 = false;
     boolean lastRSB = false;
 
     double INTAKE_POWER = Constants.PowerConstants.INTAKE_POWER;
-    double CONTROL_POWER = Constants.PowerConstants.CONTROL_POWER;
-    double OUTTAKE_POWER = Constants.PowerConstants.OUTTAKE_POWER;
+    double TRANSFER_POWER = Constants.PowerConstants.TRANSFER_POWER;
+    double FLYWHEEL_POWER = Constants.PowerConstants.OUTTAKE_POWER;
 
 
     @Override
     public void init() {
         Scheduler.reset();
         intake = hardwareMap.get(DcMotor.class, "intake"); // Port 3 (expansion hub)
-        control = hardwareMap.get(DcMotor.class, "control"); // Port 2 (expansion hub)
+        transfer = hardwareMap.get(DcMotor.class, "transfer"); // Port 2 (expansion hub)
         turret = hardwareMap.get(DcMotor.class, "turret"); // Port 1 (expansion hub)
-        outtake = hardwareMap.get(DcMotor.class, "outtake"); // Port 0 (expansion hub)
+        flywheel = hardwareMap.get(DcMotor.class, "flywheel"); // Port 0 (expansion hub)
 
-        follower = Constants.create(hardwareMap);
-        follower.setPose(OpModeStorage.autonomousEndPose);
 
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
-        control.setDirection(DcMotorSimple.Direction.FORWARD);
+        transfer.setDirection(DcMotorSimple.Direction.FORWARD);
         turret.setDirection(DcMotorSimple.Direction.FORWARD);
-        outtake.setDirection(DcMotorSimple.Direction.FORWARD);
+        flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
 
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        control.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        outtake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        control.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        outtake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turret.setTargetPosition(0);
+        turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
+        follower = Constants.create(hardwareMap);
+        telemetry.addData("follower null?", follower == null);
     }
 
     public void start(){
         intake.setPower(0);
         turret.setPower(0);
-        control.setPower(0);
-        outtake.setPower(0);
+        transfer.setPower(0);
+        flywheel.setPower(0);
+
+        follower.setPose(OpModeStorage.autonomousEndPose);
+        follower.update();
     }
     @Override
     public void loop() {
 
 
         DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
+                gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
                 gamepad1.right_stick_x,
                 follower.pose().heading()
         );
         follower.manual(powers);
         follower.update(); // required every loop
 
+        
+
         boolean r1 = gamepad1.right_bumper;
         boolean l1 = gamepad1.left_bumper;
         boolean m1 = gamepad1.circle;
         boolean RSB = gamepad1.right_stick_button;
 
-        intakeOn = intakeOn || (r1 && !lastR1); // Simplified from !intakeOn ? (r1 && !lastR1) : true;
-        controlOn = controlOn || (m1 && !lastM1);
-        outtakeOn = outtakeOn || (l1 && !lastL1);
-        teamIsRed = teamIsRed || (RSB && !lastRSB);
+        if (r1 && !lastR1) intakeOn = !intakeOn;
+        if (l1 && !lastL1) flywheelOn = !flywheelOn;
+        if (m1 && !lastM1) transferOn = !transferOn;
 
         lastR1 = r1;
         lastL1 = l1;
@@ -97,11 +104,12 @@ public class TeleXOdoDrive extends OpMode{
         lastRSB = RSB;
 
         intake.setPower(intakeOn ? INTAKE_POWER : 0.0);
-        control.setPower(controlOn ? CONTROL_POWER: 0.0);
-        outtake.setPower(outtakeOn ? OUTTAKE_POWER: 0.0);
+        transfer.setPower(transferOn ? TRANSFER_POWER: 0.0);
+        flywheel.setPower(flywheelOn ? FLYWHEEL_POWER: 0.0);
 
         Pose currentPose = follower.pose();
-        // Turret calculation (position the motor must be)
+        /* Turret calculation(current position
+        */
         thetaT = turret.getCurrentPosition();
 
         double xR = currentPose.x();
@@ -131,6 +139,7 @@ public class TeleXOdoDrive extends OpMode{
 
         double v = thetaT * Constants.DcMotorConstants.TICKS_PER_REV * Constants.DcMotorConstants.TURRET_GEAR_RATIO;
         turret.setTargetPosition((int) (v));
+
 
 
         telemetry.addData("Team: ", teamIsRed? "Red":"Blue");

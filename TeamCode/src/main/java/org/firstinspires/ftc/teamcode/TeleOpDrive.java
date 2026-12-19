@@ -149,7 +149,7 @@ public class TeleOpDrive extends LinearOpMode {
             telemetry.addData("Slow mode", slowMode ? "ON" : "OFF");
             telemetry.addData("Intake (R1)", intakeOn ? "ON" : "OFF");
             telemetry.addData("Flywheel (L1)", flywheelOn ? "ON" : "OFF");
-            telemetry.addData("Shooting Power", FLYWHEEL_POWER);
+            telemetry.addData("Shooting Power", FLYWHEEL_POWER*100);
             telemetry.addData("Transfer (M1)", transferOn ? "ON" : "OFF");
             telemetry.addData("LF", "%.2f", lf * scale);
             telemetry.addData("RF", "%.2f", rf * scale);

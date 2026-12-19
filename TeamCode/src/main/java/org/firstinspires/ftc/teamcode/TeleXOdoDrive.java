@@ -122,11 +122,17 @@ public class TeleXOdoDrive extends OpMode{
         if (m1 && !lastM1) transferOn = !transferOn;
         if (dd && !lastDDown) FLYWHEEL_POWER = FLYWHEEL_POWER - 0.01;
         if (du && !lastDUp) FLYWHEEL_POWER = FLYWHEEL_POWER + 0.01;
-        if (y && lastY) manualTurret = !manualTurret;
+        if (y && !lastY) {
+            manualTurret = !manualTurret;
+
+            if (manualTurret) {
+                turretPos = turret.getCurrentPosition() / ticksPerDeg;
+            }
+        }
         if (manualTurret){
-            TURRET_POWER = 0.1;
-            if (lt > 0.1) turretPos -= 5 * lt;
-            else if (rt > 0.1) turretPos += 5*lt;
+            TURRET_POWER = 0.2;
+            if (lt > 0.1) turretPos += 5 * lt;
+            else if (rt > 0.1) turretPos -= 5*rt;
             setTurretDeg(turretPos);
         }
         else {
@@ -227,4 +233,3 @@ public class TeleXOdoDrive extends OpMode{
         turret.setPower(TURRET_POWER);
     }
 }
-

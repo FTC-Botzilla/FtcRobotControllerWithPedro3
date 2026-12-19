@@ -47,7 +47,7 @@ public class Constants {
     public static class PowerConstants {
         public static final double INTAKE_POWER = 1.0;
         public static final double TRANSFER_POWER = 0.95;
-        public static final double OUTTAKE_POWER = 0.95;
+        public static final double OUTTAKE_POWER = 0.84;
     }
 
     public static MecanumConfig driveConfig = new MecanumConfig(

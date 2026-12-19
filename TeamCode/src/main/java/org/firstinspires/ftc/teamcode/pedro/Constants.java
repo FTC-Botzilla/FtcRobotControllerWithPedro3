@@ -34,7 +34,7 @@ public class Constants {
     public static class TurretTargets {
         public static double[] center = {72, 72};
 
-        public static double [] Red1 = {60, 60};
+        public static double [][] Targets = {{60,60}, {60,84}};
 
 
     }
@@ -46,8 +46,8 @@ public class Constants {
     }
     public static class PowerConstants {
         public static final double INTAKE_POWER = 1.0;
-        public static final double TRANSFER_POWER = 0.8;
-        public static final double OUTTAKE_POWER = 0.85;
+        public static final double TRANSFER_POWER = 0.95;
+        public static final double OUTTAKE_POWER = 0.95;
     }
 
     public static MecanumConfig driveConfig = new MecanumConfig(

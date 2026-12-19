@@ -3,8 +3,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.pedropathing.drivetrain.DrivePowers;
-import com.pedropathing.follower.ManualDrive;
 
 /*
  * Controls:
@@ -18,8 +16,8 @@ import com.pedropathing.follower.ManualDrive;
  *                                   (M1 must stay mapped to Circle on the REV gamepad)
  */
 
-@TeleOp(name = "TeleOpDrive", group = "Drive")
-public class TeleOpDrive extends LinearOpMode {
+@TeleOp(name = "TestTeleOp", group = "Drive")
+public class TestTeleOp extends LinearOpMode {
     private static final double SLOW_MODE_SCALE = 0.3;
 
     // Motor power when each mechanism is toggled on (negative = reverse)

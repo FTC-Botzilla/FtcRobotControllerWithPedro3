@@ -1,28 +1,33 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import static com.pedropathing.api.Paths.*;
+
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.controllers.Controller;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Matrix;
+import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
+import com.pedropathing.paths.Path;
 import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.PinpointConfig;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 
 public class Constants {
     public static Follower create(HardwareMap h) {
         // return new Follower(Drivetrain, Localizer, Foresight);
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
-                new Mecanum(h, driveConfig),
+                new Mecanum(h, drivetrainConfig),
                 new Foresight(foresightConfig)
         );
     }
@@ -38,6 +43,41 @@ public class Constants {
 
 
     }
+    public static class AutoPaths {
+        private static final PoseFactory p = PoseFactory.degrees();
+
+        public static final Pose START           = p.of(39, 9, -90);
+        public static final Pose OFF_WALL        = p.of(39, 15, -90);
+        public static final Pose GARDEN_APPROACH = p.of(30, 10, 180);
+        public static final Pose GARDEN_PICKUP   = p.of(9, 10, 180);
+        public static final Pose FAR_SHOOT       = p.of(33, 135, 90);
+        public static final Pose BOTTOM_APPROACH = p.of(28, 48, 180);
+        public static final Pose BOTTOM_PICKUP   = p.of(9, 48, 180);
+        public static final Pose LEFT_APPROACH   = p.of(48, 120, 90);
+        public static final Pose LEFT_PICKUP     = p.of(48, 135, 90);
+        public static final Pose PARK            = p.of(12, 108, 90);
+
+        private static Path path(Pose from, Pose to) {
+            return line(from, to).linear(from, to);
+        }
+
+        // Step 2: garden (intake on from gardenPickup)
+        public static Path leaveWall()      { return path(START, OFF_WALL); }
+        public static Path toGarden()       { return path(OFF_WALL, GARDEN_APPROACH); }
+        public static Path gardenPickup()   { return path(GARDEN_APPROACH, GARDEN_PICKUP); }
+        // Step 3: cross to the far side
+        public static Path gardenToShoot()  { return path(GARDEN_PICKUP, FAR_SHOOT); }
+        // Steps 5 and 6
+        public static Path toBottom()       { return path(FAR_SHOOT, BOTTOM_APPROACH); }
+        public static Path bottomPickup()   { return path(BOTTOM_APPROACH, BOTTOM_PICKUP); }
+        public static Path bottomToShoot()  { return path(BOTTOM_PICKUP, FAR_SHOOT); }
+        // Step 8, then back for step 9
+        public static Path toLeft()         { return path(FAR_SHOOT, LEFT_APPROACH); }
+        public static Path leftPickup()     { return path(LEFT_APPROACH, LEFT_PICKUP); }
+        public static Path leftToShoot()    { return path(LEFT_PICKUP, FAR_SHOOT); }
+        // Step 10
+        public static Path park()           { return path(FAR_SHOOT, PARK); }
+    }
     public static class AprilTagVals{
         public static final int[] Red1 = {34, 35,36,37};
         public static final int[] Red2 = {30, 31, 32,33};
@@ -50,27 +90,23 @@ public class Constants {
         public static final double OUTTAKE_POWER = 0.84;
     }
 
-    public static MecanumConfig driveConfig = new MecanumConfig(
-            c -> {
-                c.frontLeftName.set("left_front_motor");
-                c.backLeftName.set("left_back_motor");
-                c.frontRightName.set("right_front_motor");
-                c.backRightName.set("right_back_motor");
-
-                c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
-                c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
-                c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
-                c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
-
-                c.manualBrakeMode.set(true);
-            }
-    );
+    public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
+        c.frontLeftName.set("left_front_motor");
+        c.frontRightName.set("right_front_motor");
+        c.backLeftName.set("left_back_motor");
+        c.backRightName.set("right_back_motor");
+        c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.manualBrakeMode.set(true);
+    });
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(-3.869444479153851);
-        c.yPodOffset.set(0.7481782267412801);
+        c.xPodOffset.set(-5.602944441667693);
+        c.yPodOffset.set(-3.50683257335753);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);

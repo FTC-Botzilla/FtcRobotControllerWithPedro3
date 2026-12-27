@@ -16,11 +16,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
- * Drive start -> interPose while the flywheel spins up, shoot the 4 preloaded POLLEN
- * from interPose, then drive to the loading zone and park.
- *
- * Runs as a state machine: each step starts exactly once, and the next step begins
- * when the current one finishes (or its safety timeout runs out).
  */
 @Autonomous(name = "AutonomousMain")
 public class AutonomousMain extends OpMode {

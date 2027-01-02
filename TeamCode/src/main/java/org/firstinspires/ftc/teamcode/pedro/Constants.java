@@ -46,25 +46,31 @@ public class Constants {
     public static class AutoPaths {
         private static final PoseFactory p = PoseFactory.degrees();
 
-        public static final Pose START           = p.of(39, 9, -90);
-        public static final Pose OFF_WALL        = p.of(39, 15, -90);
-        public static final Pose GARDEN_APPROACH = p.of(30, 10, 180);
-        public static final Pose GARDEN_PICKUP   = p.of(9, 10, 180);
+        public static final Pose START           = p.of(39, 9, 180);
+        public static final Pose GARDEN_PICKUP   = p.of(7, 9, 180);
         public static final Pose FAR_SHOOT       = p.of(33, 135, 90);
         public static final Pose BOTTOM_APPROACH = p.of(28, 48, 180);
-        public static final Pose BOTTOM_PICKUP   = p.of(9, 48, 180);
+        public static final Pose BOTTOM_PICKUP   = p.of(13, 48, 180);
         public static final Pose LEFT_APPROACH   = p.of(48, 120, 90);
-        public static final Pose LEFT_PICKUP     = p.of(48, 135, 90);
-        public static final Pose PARK            = p.of(12, 108, 90);
+        public static final Pose LEFT_PICKUP     = p.of(48, 131, 90);
+        public static final Pose PARK            = p.of(14, 108, 0);
 
         private static Path path(Pose from, Pose to) {
-            return line(from, to).linear(from, to);
+            double distance = Math.hypot(to.x() - from.x(), to.y() - from.y());
+            boolean isLong = distance > 40; // inches
+
+            double speed = isLong ? 1.0 : 0.6;
+
+            return line(from, to).linear(from, to)
+                    .with(
+                            foresightConfig.maxPathSpeed.at(speed),
+                            foresightConfig.headingFeedback.at(
+                                    Controller.proportional(isLong ? 7.842900921998637 : 3.0))
+                    );
         }
 
         // Step 2: garden (intake on from gardenPickup)
-        public static Path leaveWall()      { return path(START, OFF_WALL); }
-        public static Path toGarden()       { return path(OFF_WALL, GARDEN_APPROACH); }
-        public static Path gardenPickup()   { return path(GARDEN_APPROACH, GARDEN_PICKUP); }
+        public static Path gardenPickup()   {return path(START, GARDEN_PICKUP);}
         // Step 3: cross to the far side
         public static Path gardenToShoot()  { return path(GARDEN_PICKUP, FAR_SHOOT); }
         // Steps 5 and 6
@@ -107,7 +113,7 @@ public class Constants {
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         c.xPodOffset.set(-5.602944441667693);
         c.yPodOffset.set(-3.50683257335753);
-        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
